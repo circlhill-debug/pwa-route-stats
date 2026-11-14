@@ -428,6 +428,29 @@ Visual direction note
   - richer motion and polish
 - That is a later pass after portal structure and drilldown behavior are stable.
 
+Prototype philosophy refinement — November 14, 2026
+- David reaffirmed the existing portal strategy above; resume from it rather than replacing it with a new navigation scheme.
+- Serve both audiences through the same experience:
+  - carriers tracking basics need intuitive, pertinent information at a glance
+  - analytical users need clear paths into comparisons, exact numbers, and supporting history
+- Present meaningful results first: parcel load, route efficiency, trends, expected finish, and actual outcomes. Keep coefficients, residuals, model weights, and other calculation details in the deeper tools.
+- Preserve the app's analytical depth while replacing the endless page of instruments with focused, inviting surfaces.
+- Progressive disclosure: a summary or visual indicator opens the relevant explanation and comparison; supporting records and diagnostics are available deeper.
+- Give charts a clear user question and label comparisons precisely. Distinguish workload from performance: a heavier load or longer day does not by itself mean worse efficiency.
+- Communicate uncertainty where it changes interpretation, such as an early estimate or insufficient comparable history.
+- Today's suggested three-destination scheme (Today / Trends / Explore) was exploratory, not an approved replacement for the saved portal map. Keep Home / Today / Forecast / This Week / Route Model / History / Milestones / Tools as the working architecture.
+- Illustrative briefing copy and card examples discussed today are design ideas, not finalized content or implemented behavior.
+
+Next session handoff — November 15, 2026
+1. Stay on `ux-portal-prototype`; read `AGENTS.md` and this strategy before editing.
+2. Inspect the current prototype against the saved Home requirements; verify what is already implemented before treating the older resume checklist as outstanding.
+3. Shape Home as a concise daily briefing: one clear lead insight, a small set of relevant indicators, and an obvious entry/review action.
+4. Verify daytime, completed-entry review, and evening-preview states, including the rule that a completed entry overrides the evening switch.
+5. Establish the summary-to-detail path for load, efficiency, and weekly trends using existing tools.
+6. Validate Home as a focused surface distinct from Today before expanding the redesign. Refine the visual treatment after the information flow works.
+- No UI implementation requested for tonight; this update preserves direction for the next session.
+- Weekly breakdown correction is already pushed: `main` fix `940be28` (branch guidance follow-up `99d56bd`), prototype fix/guidance `c037435`. All 69 tests and both branch builds passed; live deployment has not been independently verified.
+
 Current portal prototype resume point
 - The shell now behaves like a true portal surface.
 - Next implementation step:

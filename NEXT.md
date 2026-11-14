@@ -1,5 +1,7 @@
 # NEXT
 
+Read `AGENTS.md` first for production/prototype branch boundaries.
+
 Tracking note:
 - `NEXT.md` is the source-of-truth tracker for `main` app work.
 - `MOBILE_FOCUS_NEXT.md` is the source-of-truth tracker for Focus Mode mobile branch work.
@@ -836,3 +838,10 @@ Portal open-behavior checklist
 - [ ] Decide which portals should scroll to an existing section
 - [ ] Decide which portals should preload a tool with context
 - [ ] Decide which portals should eventually become dedicated subpages/panels
+
+## Weekly calendar breakdown fix (November 14, 2026)
+
+- Hours, parcels, and letters breakdowns now show actual last-calendar-week daily values. Holiday carry remains in trend metrics and no longer duplicates the prior day in calendar totals.
+- Regression covers a Wednesday holiday followed by Thursday with no prior-week parcels: last-week total remains 346, not 436.
+- Validation: 69 tests pass; production and prototype bundles rebuilt.
+- Production fixes may go to both `main` and `ux-portal-prototype`; prototype changes must never flow into `main`. See `AGENTS.md`.

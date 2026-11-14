@@ -4451,8 +4451,7 @@ function getHourlyRateFromEval(){
         for (let i = 0; i < 7; i++) {
           const cur = (i <= dayIndexToday) ? (offIdxThisWeek.has(i) ? null : (thisWeek[i]?.h || 0)) : null; // only Mon..today for this week; off-day shows as null
           let base = lastWeek[i]?.h || 0;
-          let adjMark = '';
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) { base = (lastWeek[i-1]?.h||0) + (lastWeek[i]?.h||0); adjMark = ' (adj)'; }
+          // Calendar breakdowns show recorded values; holiday carry belongs only in trend metrics.
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = (cur == null || base === 0) ? null : ((cur - base) / base) * 100;
@@ -4460,7 +4459,7 @@ function getHourlyRateFromEval(){
           const baseTxt = (base === 0) ? 'Off' : base.toFixed(2);
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = (delta == null) ? '—' : (delta >= 0 ? `↑ ${Math.round(delta)}%` : `↓ ${Math.abs(Math.round(delta))}%`);
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = (tLast === 0) ? null : ((tThis - tLast) / tLast) * 100;
         const { fg:totFg } = colorForDelta(totalDelta || 0);
@@ -4472,7 +4471,7 @@ function getHourlyRateFromEval(){
           <div style=\"padding:8px 10px;border-bottom:1px solid var(--border)\">${summaryHtml}</div>
           <table style="width:100%;border-collapse:collapse">
             <thead>
-              <tr><th>Day</th><th class="right">This week</th><th class="right">Baseline</th><th class="right">Δ%</th></tr>
+              <tr><th>Day</th><th class="right">This week</th><th class="right">Last week</th><th class="right">Δ%</th></tr>
             </thead>
             <tbody>
               ${rowsHtml.join('')}
@@ -4497,8 +4496,7 @@ function getHourlyRateFromEval(){
         for (let i = 0; i < 7; i++) {
           const cur = (i <= dayIndexToday) ? (offIdxThisWeek.has(i) ? null : (thisWeek[i]?.p || 0)) : null;
           let base = lastWeek[i]?.p || 0;
-          let adjMark = '';
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) { base = (lastWeek[i-1]?.p||0) + (lastWeek[i]?.p||0); adjMark=' (adj)'; }
+          // Calendar breakdowns show recorded values; holiday carry belongs only in trend metrics.
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = (cur == null || base === 0) ? null : ((cur - base) / base) * 100;
@@ -4506,7 +4504,7 @@ function getHourlyRateFromEval(){
           const baseTxt = String(base); // show 0 explicitly
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = (delta == null) ? '—' : (delta >= 0 ? `↑ ${Math.round(delta)}%` : `↓ ${Math.abs(Math.round(delta))}%`);
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = (tLast === 0) ? null : ((tThis - tLast) / tLast) * 100;
         const { fg:totFg } = colorForDelta(totalDelta || 0);
@@ -4515,7 +4513,7 @@ function getHourlyRateFromEval(){
         panelBody.innerHTML = `
           <div style=\"padding:8px 10px;border-bottom:1px solid var(--border)\">${summaryHtml}</div>
           <table style=\"width:100%;border-collapse:collapse\">
-            <thead><tr><th>Day</th><th class=\"right\">This week</th><th class=\"right\">Baseline</th><th class=\"right\">Δ%</th></tr></thead>
+            <thead><tr><th>Day</th><th class=\"right\">This week</th><th class=\"right\">Last week</th><th class=\"right\">Δ%</th></tr></thead>
             <tbody>${rowsHtml.join('')}</tbody>
             <tfoot>${totalRow}</tfoot>
           </table>`;
@@ -4534,8 +4532,7 @@ function getHourlyRateFromEval(){
         for (let i = 0; i < 7; i++) {
           const cur = (i <= dayIndexToday) ? (offIdxThisWeek.has(i) ? null : (thisWeek[i]?.l || 0)) : null;
           let base = lastWeek[i]?.l || 0;
-          let adjMark = '';
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) { base = (lastWeek[i-1]?.l||0) + (lastWeek[i]?.l||0); adjMark=' (adj)'; }
+          // Calendar breakdowns show recorded values; holiday carry belongs only in trend metrics.
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = (cur == null || base === 0) ? null : ((cur - base) / base) * 100;
@@ -4543,7 +4540,7 @@ function getHourlyRateFromEval(){
           const baseTxt = String(base); // show 0 explicitly
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = (delta == null) ? '—' : (delta >= 0 ? `↑ ${Math.round(delta)}%` : `↓ ${Math.abs(Math.round(delta))}%`);
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = (tLast === 0) ? null : ((tThis - tLast) / tLast) * 100;
         const { fg:totFg } = colorForDelta(totalDelta || 0);
@@ -4552,7 +4549,7 @@ function getHourlyRateFromEval(){
         panelBody.innerHTML = `
           <div style=\"padding:8px 10px;border-bottom:1px solid var(--border)\">${summaryHtml}</div>
           <table style=\"width:100%;border-collapse:collapse\">
-            <thead><tr><th>Day</th><th class=\"right\">This week</th><th class=\"right\">Baseline</th><th class=\"right\">Δ%</th></tr></thead>
+            <thead><tr><th>Day</th><th class=\"right\">This week</th><th class=\"right\">Last week</th><th class=\"right\">Δ%</th></tr></thead>
             <tbody>${rowsHtml.join('')}</tbody>
             <tfoot>${totalRow}</tfoot>
           </table>`;

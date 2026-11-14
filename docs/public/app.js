@@ -9497,7 +9497,7 @@ Entries are filtered by this id.`);
     return false;
   }
   function buildSnapshot(rows) {
-    var _a5, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B;
+    var _a5, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v;
     rows = filterRowsForView(rows || []);
     const today = DateTime.now().setZone(ZONE);
     const dow = today.weekday % 7;
@@ -10060,11 +10060,6 @@ ${lettersSummary}`;
         for (let i = 0; i < 7; i++) {
           const cur = i <= dayIndexToday ? offIdxThisWeek.has(i) ? null : ((_h = thisWeek[i]) == null ? void 0 : _h.h) || 0 : null;
           let base = ((_i = lastWeek[i]) == null ? void 0 : _i.h) || 0;
-          let adjMark = "";
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) {
-            base = (((_j = lastWeek[i - 1]) == null ? void 0 : _j.h) || 0) + (((_k = lastWeek[i]) == null ? void 0 : _k.h) || 0);
-            adjMark = " (adj)";
-          }
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = cur == null || base === 0 ? null : (cur - base) / base * 100;
@@ -10072,7 +10067,7 @@ ${lettersSummary}`;
           const baseTxt = base === 0 ? "Off" : base.toFixed(2);
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = delta == null ? "\u2014" : delta >= 0 ? `\u2191 ${Math.round(delta)}%` : `\u2193 ${Math.abs(Math.round(delta))}%`;
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = tLast === 0 ? null : (tThis - tLast) / tLast * 100;
         const { fg: totFg } = colorForDelta(totalDelta || 0);
@@ -10082,7 +10077,7 @@ ${lettersSummary}`;
           <div style="padding:8px 10px;border-bottom:1px solid var(--border)">${summaryHtml}</div>
           <table style="width:100%;border-collapse:collapse">
             <thead>
-              <tr><th>Day</th><th class="right">This week</th><th class="right">Baseline</th><th class="right">\u0394%</th></tr>
+              <tr><th>Day</th><th class="right">This week</th><th class="right">Last week</th><th class="right">\u0394%</th></tr>
             </thead>
             <tbody>
               ${rowsHtml.join("")}
@@ -10103,13 +10098,8 @@ ${lettersSummary}`;
         const rowsHtml = [];
         let tThis = 0, tLast = 0;
         for (let i = 0; i < 7; i++) {
-          const cur = i <= dayIndexToday ? offIdxThisWeek.has(i) ? null : ((_l = thisWeek[i]) == null ? void 0 : _l.p) || 0 : null;
-          let base = ((_m = lastWeek[i]) == null ? void 0 : _m.p) || 0;
-          let adjMark = "";
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) {
-            base = (((_n = lastWeek[i - 1]) == null ? void 0 : _n.p) || 0) + (((_o = lastWeek[i]) == null ? void 0 : _o.p) || 0);
-            adjMark = " (adj)";
-          }
+          const cur = i <= dayIndexToday ? offIdxThisWeek.has(i) ? null : ((_j = thisWeek[i]) == null ? void 0 : _j.p) || 0 : null;
+          let base = ((_k = lastWeek[i]) == null ? void 0 : _k.p) || 0;
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = cur == null || base === 0 ? null : (cur - base) / base * 100;
@@ -10117,7 +10107,7 @@ ${lettersSummary}`;
           const baseTxt = String(base);
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = delta == null ? "\u2014" : delta >= 0 ? `\u2191 ${Math.round(delta)}%` : `\u2193 ${Math.abs(Math.round(delta))}%`;
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = tLast === 0 ? null : (tThis - tLast) / tLast * 100;
         const { fg: totFg } = colorForDelta(totalDelta || 0);
@@ -10126,7 +10116,7 @@ ${lettersSummary}`;
         panelBody.innerHTML = `
           <div style="padding:8px 10px;border-bottom:1px solid var(--border)">${summaryHtml}</div>
           <table style="width:100%;border-collapse:collapse">
-            <thead><tr><th>Day</th><th class="right">This week</th><th class="right">Baseline</th><th class="right">\u0394%</th></tr></thead>
+            <thead><tr><th>Day</th><th class="right">This week</th><th class="right">Last week</th><th class="right">\u0394%</th></tr></thead>
             <tbody>${rowsHtml.join("")}</tbody>
             <tfoot>${totalRow}</tfoot>
           </table>`;
@@ -10141,13 +10131,8 @@ ${lettersSummary}`;
         const rowsHtml = [];
         let tThis = 0, tLast = 0;
         for (let i = 0; i < 7; i++) {
-          const cur = i <= dayIndexToday ? offIdxThisWeek.has(i) ? null : ((_p = thisWeek[i]) == null ? void 0 : _p.l) || 0 : null;
-          let base = ((_q = lastWeek[i]) == null ? void 0 : _q.l) || 0;
-          let adjMark = "";
-          if (holidayAdjEnabled && carryNext && carryNext.has(i)) {
-            base = (((_r = lastWeek[i - 1]) == null ? void 0 : _r.l) || 0) + (((_s = lastWeek[i]) == null ? void 0 : _s.l) || 0);
-            adjMark = " (adj)";
-          }
+          const cur = i <= dayIndexToday ? offIdxThisWeek.has(i) ? null : ((_l = thisWeek[i]) == null ? void 0 : _l.l) || 0 : null;
+          let base = ((_m = lastWeek[i]) == null ? void 0 : _m.l) || 0;
           if (cur != null) tThis += cur;
           if (i <= dayIndexToday) tLast += base;
           const delta = cur == null || base === 0 ? null : (cur - base) / base * 100;
@@ -10155,7 +10140,7 @@ ${lettersSummary}`;
           const baseTxt = String(base);
           const { fg } = colorForDelta(delta || 0);
           const deltaTxt = delta == null ? "\u2014" : delta >= 0 ? `\u2191 ${Math.round(delta)}%` : `\u2193 ${Math.abs(Math.round(delta))}%`;
-          rowsHtml.push(`<tr><td>${dNames[i]}${adjMark}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
+          rowsHtml.push(`<tr><td>${dNames[i]}</td><td class="right">${curTxt}</td><td class="right">${baseTxt}</td><td class="right" style="color:${fg};white-space:nowrap">${deltaTxt}</td></tr>`);
         }
         const totalDelta = tLast === 0 ? null : (tThis - tLast) / tLast * 100;
         const { fg: totFg } = colorForDelta(totalDelta || 0);
@@ -10164,7 +10149,7 @@ ${lettersSummary}`;
         panelBody.innerHTML = `
           <div style="padding:8px 10px;border-bottom:1px solid var(--border)">${summaryHtml}</div>
           <table style="width:100%;border-collapse:collapse">
-            <thead><tr><th>Day</th><th class="right">This week</th><th class="right">Baseline</th><th class="right">\u0394%</th></tr></thead>
+            <thead><tr><th>Day</th><th class="right">This week</th><th class="right">Last week</th><th class="right">\u0394%</th></tr></thead>
             <tbody>${rowsHtml.join("")}</tbody>
             <tfoot>${totalRow}</tfoot>
           </table>`;
@@ -10231,9 +10216,9 @@ ${lettersSummary}`;
     const dayPct = (val, base) => val == null || !base ? null : (val - base) / base * 100;
     const tdp = dayPct(todayParcels, baseParcels), tdl = dayPct(todayLetters, baseLetters);
     const wkNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    (_v = (_u = (_t = document.querySelector("#todayParcelsDelta")) == null ? void 0 : _t.closest(".stat")) == null ? void 0 : _u.querySelector("small.muted")) == null ? void 0 : _v.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
-    (_y = (_x = (_w = document.querySelector("#todayLettersDelta")) == null ? void 0 : _w.closest(".stat")) == null ? void 0 : _x.querySelector("small.muted")) == null ? void 0 : _y.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
-    (_B = (_A = (_z = document.querySelector("#todayOfficeDelta")) == null ? void 0 : _z.closest(".stat")) == null ? void 0 : _A.querySelector("small.muted")) == null ? void 0 : _B.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
+    (_p = (_o = (_n = document.querySelector("#todayParcelsDelta")) == null ? void 0 : _n.closest(".stat")) == null ? void 0 : _o.querySelector("small.muted")) == null ? void 0 : _p.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
+    (_s = (_r = (_q = document.querySelector("#todayLettersDelta")) == null ? void 0 : _q.closest(".stat")) == null ? void 0 : _r.querySelector("small.muted")) == null ? void 0 : _s.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
+    (_v = (_u = (_t = document.querySelector("#todayOfficeDelta")) == null ? void 0 : _t.closest(".stat")) == null ? void 0 : _u.querySelector("small.muted")) == null ? void 0 : _v.replaceChildren(document.createTextNode(`vs last ${wkNames[dow]} (worked)`));
     const baseOffice = lastSame ? +lastSame.office_minutes || 0 : null;
     const todayOffice = todaysRow ? +todaysRow.office_minutes || 0 : null;
     const fmtTiny = (p) => p == null ? "\u2014" : p >= 0 ? `\u2191 ${p.toFixed(0)}%` : `\u2193 ${Math.abs(p).toFixed(0)}%`;

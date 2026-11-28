@@ -6854,6 +6854,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
     if (!summary) return "No comparison data available.";
     return summary.narrative;
   }
+  var evalVolumeShowLastYear = false;
   function buildEvalVolumeShape(rows) {
     var _a5;
     const card = document.getElementById("evalVolumeShapeCard");
@@ -6861,6 +6862,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
     const textEl = document.getElementById("evalVolumeShapeText");
     const infoBtn = document.getElementById("evalVolumeShapeInfoBtn");
     const infoEl = document.getElementById("evalVolumeShapeInfo");
+    const yearBtn = document.getElementById("evalVolumeShapeYearBtn");
     if (!card || !canvas || !textEl) return;
     if (infoBtn && infoEl) {
       infoBtn.onclick = () => {
@@ -6924,6 +6926,22 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
     };
     const currentSeries = buildWeeklySeries(activeProfile);
     const priorSeries = buildWeeklySeries(priorProfile);
+    const activeStart = getProfileRange(activeProfile).from;
+    const yearProfile = profiles.find((profile) => {
+      const start2 = getProfileRange(profile).from;
+      return (start2 == null ? void 0 : start2.isValid) && (activeStart == null ? void 0 : activeStart.isValid) && start2.year === activeStart.year - 1 && start2.month === activeStart.month && (!activeProfile.routeId || profile.routeId === activeProfile.routeId);
+    });
+    const yearSeries = yearProfile ? buildWeeklySeries(yearProfile) : [];
+    if (yearBtn) {
+      yearBtn.disabled = !yearSeries.length;
+      yearBtn.textContent = !yearSeries.length ? "Last year unavailable" : evalVolumeShowLastYear ? "Hide last year" : "Show last year";
+      yearBtn.setAttribute("aria-pressed", String(evalVolumeShowLastYear && !!yearSeries.length));
+      yearBtn.title = yearSeries.length ? `Overlay ${getEvalVolumeShapeLabel(yearProfile)}` : "No worked history for the matching evaluation term last year.";
+      yearBtn.onclick = () => {
+        evalVolumeShowLastYear = !evalVolumeShowLastYear;
+        buildEvalVolumeShape(rows);
+      };
+    }
     const currentByWeek = new Map(currentSeries.map((point) => [point.weekIndex, point]));
     const priorByWeek = new Map(priorSeries.map((point) => [point.weekIndex, point]));
     const currentLastWeek = currentSeries.length ? currentSeries[currentSeries.length - 1].weekIndex : 0;
@@ -6938,6 +6956,8 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
     const labels = Array.from({ length: compareThroughWeek }, (_, idx) => `W${idx + 1}`);
     const currentPoints = labels.map((_, idx) => currentByWeek.get(idx + 1) || null);
     const priorPoints = labels.map((_, idx) => priorByWeek.get(idx + 1) || null);
+    const yearByWeek = new Map(yearSeries.map((point) => [point.weekIndex, point]));
+    const yearPoints = labels.map((_, idx) => yearByWeek.get(idx + 1) || null);
     const formatEvalWeekRange = (point) => {
       const start2 = DateTime.fromISO((point == null ? void 0 : point.weekStart) || "", { zone: ZONE });
       const end2 = DateTime.fromISO((point == null ? void 0 : point.weekEnd) || "", { zone: ZONE });
@@ -6966,6 +6986,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
     } else {
       textEl.textContent = `Current eval is ${roundedPct > 0 ? "heavier" : "lighter"} by ${Math.abs(roundedPct)}% cumulatively through week ${compareThroughWeek}.`;
     }
+    textEl.textContent += ` Default: ${getEvalVolumeShapeLabel(activeProfile)} vs previous evaluation ${getEvalVolumeShapeLabel(priorProfile)}.`;
     card.style.display = "";
     if (typeof Chart === "undefined") {
       destroyChart();
@@ -6977,7 +6998,22 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
       data: {
         labels,
         datasets: [
+          ...evalVolumeShowLastYear && yearSeries.length ? [{
+            label: `Last year: ${getEvalVolumeShapeLabel(yearProfile)}`,
+            data: yearPoints.map((point) => point ? +point.avgVolume.toFixed(1) : null),
+            borderColor: "#fbbf24",
+            backgroundColor: "rgba(251,191,36,0.15)",
+            borderDash: [6, 4],
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointHitRadius: 14,
+            borderWidth: 2,
+            tension: 0.28,
+            spanGaps: false,
+            evalSeries: "year"
+          }] : [],
           {
+            evalSeries: "prior",
             label: getEvalVolumeShapeLabel(priorProfile),
             data: priorPoints.map((point) => point ? +point.avgVolume.toFixed(1) : null),
             borderColor: "rgba(255,255,255,0.45)",
@@ -6990,6 +7026,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
             spanGaps: false
           },
           {
+            evalSeries: "current",
             label: getEvalVolumeShapeLabel(activeProfile),
             data: currentPoints.map((point) => point ? +point.avgVolume.toFixed(1) : null),
             borderColor: "#7ab8ff",
@@ -7026,7 +7063,8 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
                 if (ctx.raw == null) return `${ctx.dataset.label}: no worked days logged`;
                 const val = Number(ctx.raw);
                 if (!Number.isFinite(val)) return `${ctx.dataset.label}: \u2014`;
-                const point = ctx.datasetIndex === 0 ? priorPoints[ctx.dataIndex] : currentPoints[ctx.dataIndex];
+                const points = ctx.dataset.evalSeries === "year" ? yearPoints : ctx.dataset.evalSeries === "prior" ? priorPoints : currentPoints;
+                const point = points[ctx.dataIndex];
                 const range = formatEvalWeekRange(point);
                 const days = (point == null ? void 0 : point.workedDays) || 0;
                 return [

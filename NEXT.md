@@ -868,3 +868,11 @@ Portal open-behavior checklist
 - Regression covers a Wednesday holiday followed by Thursday with no prior-week parcels: last-week total remains 346, not 436.
 - Validation: 69 tests pass; production and prototype bundles rebuilt.
 - Production fixes may go to both `main` and `ux-portal-prototype`; prototype changes must never flow into `main`. See `AGENTS.md`.
+
+## Evaluation volume comparison — November 27, 2026
+
+- Default comparison is current vs previous evaluation, now explicit in help text.
+- Show last year adds the matching seasonal evaluation for the same route; disabled without worked history.
+- Summary stays current vs previous; overlay preserves calendar-week gaps and date tooltips.
+- Production fix 4895c21 applied independently to prototype; no prototype changes sent to main.
+- Validation: 70 tests pass and bundles rebuilt.

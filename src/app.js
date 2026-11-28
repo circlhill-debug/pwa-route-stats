@@ -835,12 +835,15 @@ window.__sb = createSupabaseClient();
     return summary.narrative;
   }
 
+  let evalVolumeShowLastYear = false;
+
   function buildEvalVolumeShape(rows){
     const card = document.getElementById('evalVolumeShapeCard');
     const canvas = document.getElementById('evalVolumeShapeChart');
     const textEl = document.getElementById('evalVolumeShapeText');
     const infoBtn = document.getElementById('evalVolumeShapeInfoBtn');
     const infoEl = document.getElementById('evalVolumeShapeInfo');
+    const yearBtn = document.getElementById('evalVolumeShapeYearBtn');
     if (!card || !canvas || !textEl) return;
     if (infoBtn && infoEl){
       infoBtn.onclick = () => {
@@ -910,6 +913,25 @@ window.__sb = createSupabaseClient();
 
     const currentSeries = buildWeeklySeries(activeProfile);
     const priorSeries = buildWeeklySeries(priorProfile);
+    const activeStart = getProfileRange(activeProfile).from;
+    const yearProfile = profiles.find(profile => {
+      const start = getProfileRange(profile).from;
+      return start?.isValid && activeStart?.isValid
+        && start.year === activeStart.year - 1 && start.month === activeStart.month
+        && (!activeProfile.routeId || profile.routeId === activeProfile.routeId);
+    });
+    const yearSeries = yearProfile ? buildWeeklySeries(yearProfile) : [];
+    if (yearBtn){
+      yearBtn.disabled = !yearSeries.length;
+      yearBtn.textContent = !yearSeries.length ? 'Last year unavailable' : (evalVolumeShowLastYear ? 'Hide last year' : 'Show last year');
+      yearBtn.setAttribute('aria-pressed', String(evalVolumeShowLastYear && !!yearSeries.length));
+      yearBtn.title = yearSeries.length ? `Overlay ${getEvalVolumeShapeLabel(yearProfile)}` : 'No worked history for the matching evaluation term last year.';
+      yearBtn.onclick = () => {
+        evalVolumeShowLastYear = !evalVolumeShowLastYear;
+        buildEvalVolumeShape(rows);
+      };
+    }
+
     const currentByWeek = new Map(currentSeries.map(point => [point.weekIndex, point]));
     const priorByWeek = new Map(priorSeries.map(point => [point.weekIndex, point]));
     const currentLastWeek = currentSeries.length ? currentSeries[currentSeries.length - 1].weekIndex : 0;
@@ -926,6 +948,8 @@ window.__sb = createSupabaseClient();
     const labels = Array.from({ length: compareThroughWeek }, (_, idx) => `W${idx + 1}`);
     const currentPoints = labels.map((_, idx) => currentByWeek.get(idx + 1) || null);
     const priorPoints = labels.map((_, idx) => priorByWeek.get(idx + 1) || null);
+    const yearByWeek = new Map(yearSeries.map(point => [point.weekIndex, point]));
+    const yearPoints = labels.map((_, idx) => yearByWeek.get(idx + 1) || null);
     const formatEvalWeekRange = (point) => {
       const start = DateTime.fromISO(point?.weekStart || '', { zone: ZONE });
       const end = DateTime.fromISO(point?.weekEnd || '', { zone: ZONE });
@@ -957,6 +981,7 @@ window.__sb = createSupabaseClient();
       textEl.textContent = `Current eval is ${roundedPct > 0 ? 'heavier' : 'lighter'} by ${Math.abs(roundedPct)}% cumulatively through week ${compareThroughWeek}.`;
     }
 
+    textEl.textContent += ` Default: ${getEvalVolumeShapeLabel(activeProfile)} vs previous evaluation ${getEvalVolumeShapeLabel(priorProfile)}.`;
     card.style.display = '';
     if (typeof Chart === 'undefined'){
       destroyChart();
@@ -969,7 +994,15 @@ window.__sb = createSupabaseClient();
       data: {
         labels,
         datasets: [
+          ...(evalVolumeShowLastYear && yearSeries.length ? [{
+            label: `Last year: ${getEvalVolumeShapeLabel(yearProfile)}`,
+            data: yearPoints.map(point => point ? +point.avgVolume.toFixed(1) : null),
+            borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.15)',
+            borderDash: [6, 4], pointRadius: 3, pointHoverRadius: 5, pointHitRadius: 14,
+            borderWidth: 2, tension: 0.28, spanGaps: false, evalSeries: 'year'
+          }] : []),
           {
+            evalSeries: 'prior',
             label: getEvalVolumeShapeLabel(priorProfile),
             data: priorPoints.map(point => point ? +point.avgVolume.toFixed(1) : null),
             borderColor: 'rgba(255,255,255,0.45)',
@@ -982,6 +1015,7 @@ window.__sb = createSupabaseClient();
             spanGaps: false
           },
           {
+            evalSeries: 'current',
             label: getEvalVolumeShapeLabel(activeProfile),
             data: currentPoints.map(point => point ? +point.avgVolume.toFixed(1) : null),
             borderColor: '#7ab8ff',
@@ -1018,7 +1052,8 @@ window.__sb = createSupabaseClient();
                 if (ctx.raw == null) return `${ctx.dataset.label}: no worked days logged`;
                 const val = Number(ctx.raw);
                 if (!Number.isFinite(val)) return `${ctx.dataset.label}: —`;
-                const point = ctx.datasetIndex === 0 ? priorPoints[ctx.dataIndex] : currentPoints[ctx.dataIndex];
+                const points = ctx.dataset.evalSeries === 'year' ? yearPoints : (ctx.dataset.evalSeries === 'prior' ? priorPoints : currentPoints);
+                const point = points[ctx.dataIndex];
                 const range = formatEvalWeekRange(point);
                 const days = point?.workedDays || 0;
                 return [

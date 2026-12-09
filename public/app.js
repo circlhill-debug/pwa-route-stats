@@ -5340,16 +5340,6 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
   }
 
   // src/features/summaries.js
-  function preDepartureOfficeHours(row) {
-    var _a5;
-    const clockHours = diffHours(row.work_date, row.start_time || row.office_start, row.depart_time);
-    if (Number.isFinite(clockHours)) return clockHours;
-    return normalizeHoursValue((_a5 = row.office_minutes) != null ? _a5 : row.officeMinutes);
-  }
-  function formatOfficeDuration(hours) {
-    const minutes = Math.round(hours * 60);
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-  }
   function createSummariesFeature({
     getFlags,
     filterRowsForView: filterRowsForView2,
@@ -5764,7 +5754,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
           if (!valid.length) return null;
           const totalHours = sum(valid, (r) => normalizeHoursValue(r.hours));
           const routeHours = sum(valid, (r) => routeAdjustedHours2(r));
-          const officeHours = sum(valid, preDepartureOfficeHours);
+          const officeHours = sum(valid, (r) => normalizeHoursValue(r.office_minutes));
           const parcels2 = sum(valid, (r) => +r.parcels || 0);
           const letters2 = sum(valid, (r) => +r.letters || 0);
           const volume = combinedVolume2(parcels2, letters2, letterW);
@@ -5775,7 +5765,7 @@ Enter a date (yyyy-mm-dd) to reinstate, or leave blank to keep all:`, "");
           const defs = [
             { key: "totalHours", label: "total hours", fmt: (v) => `${v.toFixed(1)}h` },
             { key: "routeHours", label: "route", fmt: (v) => `${v.toFixed(1)}h` },
-            { key: "officeHours", label: "office", fmt: formatOfficeDuration },
+            { key: "officeHours", label: "office", fmt: (v) => `${v.toFixed(1)}h` },
             { key: "volume", label: "volume", fmt: (v) => `${v.toFixed(1)} vol` }
           ];
           const ranked = defs.map((def) => {

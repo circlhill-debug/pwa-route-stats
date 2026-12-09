@@ -1,20 +1,7 @@
 // Smart summary and heaviness widgets for the dashboard.
-import { DateTime, ZONE, startOfWeekMonday, dowIndex, diffHours } from '../utils/date.js';
+import { DateTime, ZONE, startOfWeekMonday, dowIndex } from '../utils/date.js';
 import { normalizeHoursValue } from '../utils/timeNormalization.js';
 import { getStored, buildBadgeStorageKey, ensureBadgeRevealSeeded, loadRevealedBadgeKeys, saveRevealedBadgeKeys } from '../utils/storage.js';
-
-function preDepartureOfficeHours(row) {
-  const clockHours = diffHours(row.work_date, row.start_time || row.office_start, row.depart_time);
-  if (Number.isFinite(clockHours)) return clockHours;
-
-  // Older entries may only have a recorded office duration.
-  return normalizeHoursValue(row.office_minutes ?? row.officeMinutes);
-}
-
-function formatOfficeDuration(hours) {
-  const minutes = Math.round(hours * 60);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-}
 
 export function createSummariesFeature({
   getFlags,
@@ -490,7 +477,7 @@ export function createSummariesFeature({
         if (!valid.length) return null;
         const totalHours = sum(valid, r => normalizeHoursValue(r.hours));
         const routeHours = sum(valid, r => routeAdjustedHours(r));
-        const officeHours = sum(valid, preDepartureOfficeHours);
+        const officeHours = sum(valid, r => normalizeHoursValue(r.office_minutes));
         const parcels = sum(valid, r => +r.parcels || 0);
         const letters = sum(valid, r => +r.letters || 0);
         const volume = combinedVolume(parcels, letters, letterW);
@@ -501,7 +488,7 @@ export function createSummariesFeature({
         const defs = [
           { key: 'totalHours', label: 'total hours', fmt: (v) => `${v.toFixed(1)}h` },
           { key: 'routeHours', label: 'route', fmt: (v) => `${v.toFixed(1)}h` },
-          { key: 'officeHours', label: 'office', fmt: formatOfficeDuration },
+          { key: 'officeHours', label: 'office', fmt: (v) => `${v.toFixed(1)}h` },
           { key: 'volume', label: 'volume', fmt: (v) => `${v.toFixed(1)} vol` }
         ];
         const ranked = defs

@@ -8,7 +8,7 @@ describe('Last Year Echo', () => {
     vi.unstubAllGlobals();
   });
 
-  it('compares pre-departure office time even when the stored value includes a second trip', () => {
+  it('includes second-trip time in the saved office total', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-08T21:00:00Z'));
     const card = { style: {} };
@@ -33,13 +33,20 @@ describe('Last Year Echo', () => {
 
     const shift = { status: 'worked', route_minutes: 5, parcels: 100, letters: 200 };
     buildInsightStrip([
-      { ...shift, work_date: '2026-12-08', start_time: '08:30:00', depart_time: '10:13:00', office_minutes: 2.30, hours: 7.30 },
+      {
+        ...shift,
+        work_date: '2026-12-08',
+        start_time: '08:30:00',
+        depart_time: '10:13:00',
+        weather_json: 'SecondTrip:{"t":35}',
+        office_minutes: 2.30,
+        hours: 7.30
+      },
       { ...shift, work_date: '2025-12-09', office_minutes: 1.31, hours: 6.31 }
     ]);
 
-    expect(strip.innerHTML).toContain('Today +31%');
-    expect(strip.innerHTML).toContain('1h 43m');
-    expect(strip.innerHTML.match(/heavier on office \(\+31%\)/g)).toHaveLength(2);
-    expect(strip.innerHTML).not.toContain('2.3h');
+    expect(strip.innerHTML).toContain('Today +76%');
+    expect(strip.innerHTML).toContain('2.3h');
+    expect(strip.innerHTML.match(/heavier on office \(\+76%\)/g)).toHaveLength(2);
   });
 });

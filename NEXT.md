@@ -98,9 +98,8 @@ Done
   - State persistence and sync coverage expanded
 
 - Last Year Echo office time (Dec 8, 2026)
-  - Today and Week compare start-to-departure time when clocks are available. Older entries without clocks use the stored office duration.
-  - Entry totals can include second trips. The Echo office comparison now reads the office clock interval and displays hours and minutes.
-  - Regression coverage renders the insight strip with an 8:30 AM start, 10:13 AM departure, and a stored 2.30h office value.
+  - Today and Week compare the saved office total, which includes actual second-trip time.
+  - Regression coverage checks that an 8:30 AM start, 10:13 AM departure, and 35-minute second trip produce a 2.3h office comparison against the prior-year total.
 
 - Weekly comparison audit, sub-pass 1
   - `ab4f34c` `Clarify weekly comparison modes and improve detail readability`
